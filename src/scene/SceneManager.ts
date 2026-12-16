@@ -69,6 +69,7 @@ export class SceneManager {
   private hitMap = new Map<THREE.Object3D, HitEntry>();
   private hitMeshes: THREE.Object3D[] = [];
   private discovered = new Set<string>();
+  private collectibleTotal = 0;
 
   private raycaster = new THREE.Raycaster();
   private pointerNDC = new THREE.Vector2();
@@ -209,6 +210,13 @@ export class SceneManager {
       }
     }
 
+    // Collectibles: interactables + animals + plants (deduped by prefixed key)
+    this.collectibleTotal = new Set<string>([
+      ...this.interactables.map((it) => `interact:${it.id}`),
+      ...this.animals.animals.map((a) => `animal:${a.id}`),
+      ...this.plants.map((p) => `plant:${p.id}`),
+    ]).size;
+
     // Bind events
     const dom = this.renderer.domElement;
     dom.addEventListener('pointermove', this.onPointerMove, { passive: true });
@@ -219,13 +227,23 @@ export class SceneManager {
 
     // Start loop
     this.lastTime = performance.now();
-    this.callbacks.onDiscoveredCount(0, this.interactables.length);
+    this.callbacks.onDiscoveredCount(0, this.collectibleTotal);
     this.callbacks.onReady();
     this.animate(this.lastTime);
   }
 
   public getTotalInteractables(): number {
     return this.interactables.length;
+  }
+
+  private markDiscovered(key: string, label: string): void {
+    const isNew = !this.discovered.has(key);
+    if (isNew) this.discovered.add(key);
+    this.callbacks.onDiscoveredCount(
+      this.discovered.size,
+      this.collectibleTotal,
+      isNew ? label : undefined
+    );
   }
 
   public setMood(mood: LightingMood): void {
@@ -440,13 +458,7 @@ export class SceneManager {
       this.audio.play(it.sound, it.isOpen);
       this.particles.spawn('sparkle', point, 4);
 
-      const isNew = !this.discovered.has(it.id);
-      if (isNew) this.discovered.add(it.id);
-      this.callbacks.onDiscoveredCount(
-        this.discovered.size,
-        this.interactables.length,
-        isNew ? it.label : undefined
-      );
+      this.markDiscovered(`interact:${it.id}`, it.label);
 
       if (e.pointerType === 'mouse') {
         const action = it.isOpen ? it.closeAction ?? '關閉' : it.openAction ?? '開啟';
@@ -464,11 +476,13 @@ export class SceneManager {
         this.audio.play(entry.item.petSound);
         this.callbacks.onPettedToast(`摸了摸 ${entry.item.name} ♥`);
       }
+      this.markDiscovered(`animal:${entry.item.id}`, entry.item.name);
     } else if (entry.kind === 'plant') {
       this.strokePlant(entry.item, 1, 0, true);
       if (e.pointerType !== 'mouse' && entry.item.label) {
         this.callbacks.onPettedToast(`輕摸了 ${entry.item.label}`);
       }
+      this.markDiscovered(`plant:${entry.item.id}`, entry.item.label ?? '植物');
     }
   };
 
