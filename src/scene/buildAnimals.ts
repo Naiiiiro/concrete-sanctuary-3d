@@ -78,7 +78,7 @@ const SPECS: AnimalSpec[] = [
   },
   {
     id: 'dog-mochi',
-    name: '麻粬（柴犬）',
+    name: '麻糬（柴犬）',
     species: 'dog',
     zone: 'outdoor',
     start: [2.2, 6.2],
