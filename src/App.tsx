@@ -28,7 +28,7 @@ export function App() {
   const [activePreset, setActivePreset] = useState<CameraPreset>('overview');
   const [muted, setMuted] = useState(false);
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
-  const [discovered, setDiscovered] = useState({ count: 0, total: 22 });
+  const [discovered, setDiscovered] = useState({ count: 0, total: 0 });
   const [toast, setToast] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(true);
   const [isTouch, setIsTouch] = useState(false);
@@ -51,7 +51,7 @@ export function App() {
         if (latestLabel) {
           triggerToast(
             count === total
-              ? `全數探索完成！已打開所有 ${total} 個機關 ✨`
+              ? `全數探索完成！已收集全部 ${total} 處機關、小動物與植物 ✨`
               : `已探索 · ${latestLabel}（${count}/${total}）`
           );
         }
@@ -168,7 +168,7 @@ export function App() {
               className={`ml-1 flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
                 isDarkHud ? 'bg-white/10 text-amber-200' : 'bg-stone-900/6 text-stone-700'
               }`}
-              title="點擊開啟屋內門、抽屜、櫥櫃與電器來探索"
+              title="點擊屋內機關（門、抽屜、櫥櫃、電器）、小動物與植物來收集探索進度"
             >
               <Sparkles className="h-3 w-3 text-amber-500" />
               <span>
@@ -301,7 +301,7 @@ export function App() {
             <span className={`truncate ${subText}`}>
               {isTouch
                 ? '單指旋轉 · 雙指縮放 · 輕點摸摸動植物或開關門櫃'
-                : '拖曳旋轉 · 滾輪縮放 · 滑過摸摸動植物 · 點擊開關門櫃與電器'}
+                : '拖曳旋轉 · 滾輪縮放 · 滑過摸摸動植物 · 點擊門櫃、電器與動植物收集探索'}
             </span>
             <button
               type="button"

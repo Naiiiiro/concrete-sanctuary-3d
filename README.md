@@ -9,7 +9,7 @@ Interactive three.js 3D scene of a warm, insulated concrete cabin with a garden,
 - Lighting moods: morning / dusk / night (`T`)
 - Liftable roof to look inside (`R`)
 - Camera presets: overview / interior / garden (`1` `2` `3`)
-- 22 clickable doors, drawers and appliances with a discovery counter
+- Discovery counter: clicking doors, drawers, appliances, animals and plants each counts once (total computed from the scene)
 - Pettable animals and plants, procedural Web Audio foley (`M` to mute)
 
 ## Stack
@@ -33,4 +33,8 @@ One-time setup: **Settings → Pages → Build and deployment → Source: GitHub
 
 ## Source fidelity
 
-App sources and `package-lock.json` are the unmodified Arena export. `.github/source-checksums.sha256` holds their SHA-256 hashes, and CI fails if any file drifts. Repo-only additions: this README, `.gitignore`, the workflow and the checksum file.
+App sources and `package-lock.json` started as the unmodified Arena export. `.github/source-checksums.sha256` holds their SHA-256 hashes, and CI fails if any file drifts; intentional edits must update that file in the same PR. Repo-only additions: this README, `.gitignore`, the workflow and the checksum file.
+
+Changes since the export:
+
+- `src/scene/SceneManager.ts`, `src/App.tsx`: the discovery counter also counts clicked animals and plants, not only the 22 interactables.
